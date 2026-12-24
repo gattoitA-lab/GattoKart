@@ -1,6 +1,6 @@
 # GattoKart
 
-Kart 3D nel browser: 40 piloti, 20 piste e 10 superpoteri, con grafica Three.js e nessuna build.
+Kart 3D nel browser: 40 piloti, 32 piste e 10 superpoteri, con grafica Three.js e nessuna build.
 
 Tutto il gioco sta in un solo file, `index.html`: HTML, CSS, JavaScript e le librerie (Three.js r149
 e PeerJS 1.5.4) sono già inclusi dentro. Non servono installazioni né server.
@@ -14,24 +14,48 @@ e PeerJS 1.5.4) sono già inclusi dentro. Non servono installazioni né server.
 - **Multigiocatore**: crea una stanza con codice e gioca con gli amici. Si può usare il gruppo già
   formato, aggiungere NPC nei posti liberi, e chi arriva a gara iniziata prende il posto di un NPC.
 
+## Scelte casuali
+
+- **Pilota casuale**: nel picker c'è la carta **🎲 Casuale**. In ogni gara esce un pilota diverso.
+- **Pista casuale**: nel picker delle piste c'è la carta **🎲 Pista casuale**; con "Corri ancora" la
+  pista viene sorteggiata di nuovo. Nel Gran Premio c'è **🎲 Coppa casuale**.
+- **Gruppo**: l'host può scegliere **🎲 Pista casuale**, che sorteggia la pista a ogni gara.
+
+## Il gruppo (multigiocatore)
+
+Nella lobby:
+
+- **🎨 Cambia personaggio**: ogni giocatore può cambiare pilota, anche dopo essere entrato nel
+  gruppo. Può anche scegliere **🎲 Casuale** e avere un pilota a sorte a ogni gara. Un pilota già
+  scelto da un altro giocatore non si può prendere.
+- **🎁 Oggetti**: l'host sceglie quali oggetti possono uscire dalle casse in gara (per esempio solo
+  Turbo e Razzo). Con **Nessuno** le casse spariscono. La scelta vale per tutto il gruppo.
+- **🗺️ Pista**: l'host sceglie la pista, oppure **🎲 Pista casuale**.
+- **NPC**: l'host decide se riempire i posti liberi con NPC, la loro difficoltà, e se chi arriva a
+  gara iniziata prende il posto di un NPC.
+
 ## Comandi
 
 | Azione | Tastiera | Controller | Telefono |
 |---|---|---|---|
-| Sterza | Frecce | Levetta / croce | Joystick a sinistra |
-| Accelera | Su / W | A o RT | Automatico |
-| Frena | Giù / S | B o LT | Pulsante ▼ |
+| Sterza | ← → o A D | Levetta / croce | Joystick a sinistra |
+| Accelera | ↑ o W | A o RT | Automatico |
+| Frena / indietro | ↓ o S | B o LT | Pulsante ▼ |
 | Derapa | Spazio | RB o LB | Pulsante 💨 |
 | Oggetto | E o Invio | X o Quadrato | Pulsante 🎁 |
 | Superpotere | Q | Y o Triangolo | Pulsante ⚡ |
 | Visuale | C | Select | Pulsante 📷 |
 | Pausa / audio | P / M | Start | Pulsante ⏸ |
+| Mouse | Tasto sinistro: accelera · Tasto destro: frena e va indietro | | |
 
 ## Contenuti
 
 - **Piloti**: 40, ognuno con colore della pelle, tuta, kart e tratto del volto.
-- **Piste**: 20, con temi diversi (prato, deserto, neve, spiaggia, vulcano, notte, spazio,
-  caramella, giungla, autunno).
+- **Piste**: 32, con 12 temi diversi: prato, deserto, neve, spiaggia, vulcano, notte, spazio,
+  caramella, giungla, autunno, savana e aurora.
+- **Oggetti**: 23, tra cui Turbo, Triplo turbo, Turbo d'oro, Razzo, Sfera, Tris di sfere, Buccia,
+  Tris di bucce, Olio, Bomba, Buco nero, Scudo, Stella, Fulmine, Gelo, Inchiostro, Comandi
+  invertiti, Fantasma ladro, Super salto, Calamita, Tornado, Mega razzo e Cometa al primo.
 - **Superpoteri**: Nitro Estremo, Bolla Scudo, Onda d'Urto, Ferma Tempo, Scia di Fuoco,
   Teletrasporto, Tris di Razzi, Gigante, Calamita Turbo, Ali Turbo.
 - **Grafica**: automatica oppure a scelta tra bassa, media, alta e ultra.
