@@ -2,8 +2,9 @@
 
 Kart 3D nel browser: 49 piloti, 32 piste e 10 superpoteri, con grafica Three.js e nessuna build.
 
-Tutto il gioco sta in un solo file, `index.html`: HTML, CSS, JavaScript e le librerie (Three.js r149
-e PeerJS 1.5.4) sono già inclusi dentro. Non servono installazioni né server.
+Tutto il gioco sta in un solo file, `index.html`: HTML, CSS, JavaScript e la libreria Three.js r149
+sono già inclusi dentro. Non servono installazioni né build. Per l'online c'è un piccolo server di
+collegamento (relay) gratuito nella cartella `relay/`, già pubblicato su Cloudflare.
 
 ## Modalità
 
@@ -11,7 +12,8 @@ e PeerJS 1.5.4) sono già inclusi dentro. Non servono installazioni né server.
   dal menu o cambiare visuale.
 - **Gran Premio**: otto coppe (Stella, Cometa, Pianeta, Nebulosa, Galassia, Gatto, Micio, Fusa).
   Ogni coppa ha 4 gare, i punti vanno dal 15 al 1º posto e la classifica si somma tappa dopo tappa.
-- **Multigiocatore**: crea una stanza con codice e gioca con gli amici. Si può usare il gruppo già
+- **Multigiocatore**: crea una stanza con codice e gioca con gli amici, anche su reti diverse
+  (per esempio telefono in 4G e PC su Wi-Fi). Si può usare il gruppo già
   formato, aggiungere NPC nei posti liberi, e chi arriva a gara iniziata prende il posto di un NPC.
 
 ## Scelte casuali
@@ -78,6 +80,19 @@ Apri `index.html` con il browser, oppure avvia un server statico nella cartella:
 ```
 npx serve .
 ```
+
+## Online: il server relay (`relay/`)
+
+L'online passa da un piccolo server WebSocket in `relay/worker.js` (Cloudflare Workers + Durable
+Objects, piano gratuito). Ogni codice gruppo è una stanza: l'host manda i messaggi a tutti o a un
+singolo giocatore, gli ospiti mandano i comandi all'host.
+
+- Indirizzo del server: costante `RELAY_URL` in `index.html` (si può cambiare senza modificare il
+  file aggiungendo `?relay=wss://...` all'indirizzo della pagina).
+- Per pubblicarlo: nella cartella `relay/` esegui `npx wrangler deploy` (serve un account
+  Cloudflare gratuito) e copia l'indirizzo `*.workers.dev` che stampa in `RELAY_URL`.
+- Prova locale: `npx wrangler dev` nella cartella `relay/`, poi apri il gioco con
+  `?relay=ws://127.0.0.1:8787`.
 
 ## Pubblicazione
 
