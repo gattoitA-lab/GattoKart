@@ -1,6 +1,6 @@
 # GattoKart
 
-Kart 3D nel browser: 40 piloti, 32 piste e 10 superpoteri, con grafica Three.js e nessuna build.
+Kart 3D nel browser: 49 piloti, 32 piste e 10 superpoteri, con grafica Three.js e nessuna build.
 
 Tutto il gioco sta in un solo file, `index.html`: HTML, CSS, JavaScript e le librerie (Three.js r149
 e PeerJS 1.5.4) sono già inclusi dentro. Non servono installazioni né server.
@@ -9,8 +9,8 @@ e PeerJS 1.5.4) sono già inclusi dentro. Non servono installazioni né server.
 
 - **Gara singola**: corri da solo contro 7 avversari gestiti dal computer. Puoi guardare la gara
   dal menu o cambiare visuale.
-- **Gran Premio**: cinque coppe (Stella, Cometa, Pianeta, Nebulosa, Galassia). Ogni coppa ha 4 gare,
-  i punti vanno dal 15 al 1º posto e la classifica si somma tappa dopo tappa.
+- **Gran Premio**: otto coppe (Stella, Cometa, Pianeta, Nebulosa, Galassia, Gatto, Micio, Fusa).
+  Ogni coppa ha 4 gare, i punti vanno dal 15 al 1º posto e la classifica si somma tappa dopo tappa.
 - **Multigiocatore**: crea una stanza con codice e gioca con gli amici. Si può usare il gruppo già
   formato, aggiungere NPC nei posti liberi, e chi arriva a gara iniziata prende il posto di un NPC.
 
@@ -45,12 +45,17 @@ Nella lobby:
 | Oggetto | E o Invio | X o Quadrato | Pulsante 🎁 |
 | Superpotere | Q | Y o Triangolo | Pulsante ⚡ |
 | Visuale | C | Select | Pulsante 📷 |
+| Guarda dietro (tieni premuto) | V, B o tasto centrale | Levetta destra giù o R3 | Pulsante 👀 |
 | Pausa / audio | P / M | Start | Pulsante ⏸ |
 | Mouse | Tasto sinistro: accelera · Tasto destro: frena e va indietro | | |
 
 ## Contenuti
 
-- **Piloti**: 40, ognuno con colore della pelle, tuta, kart e tratto del volto.
+- **Piloti**: 49, ognuno con colore della pelle, tuta, kart e modello 3D. Tra i nuovi: Lottatore,
+  Maestro Spada, Marciante, Eroe Cubi, Esploratore, Rapper, Fantasmino, Cubotto e i Cubi. Il Cubo
+  ha 4 stili (Sorriso, Gelatina, Vulcano, Dado) con lo stesso pilota.
+- **Visuali**: 5, tra cui la vista dall'abitacolo con mani e piedi. Tieni premuto il tasto per
+  guardare dietro: il pilota gira il busto e la testa.
 - **Piste**: 32, con 12 temi diversi: prato, deserto, neve, spiaggia, vulcano, notte, spazio,
   caramella, giungla, autunno, savana e aurora.
 - **Oggetti**: 23, tra cui Turbo, Triplo turbo, Turbo d'oro, Razzo, Sfera, Tris di sfere, Buccia,
