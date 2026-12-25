@@ -38,7 +38,7 @@ Nella lobby:
 
 | Azione | Tastiera | Controller | Telefono |
 |---|---|---|---|
-| Sterza | ← → o A D | Levetta / croce | Joystick a sinistra |
+| Sterza | ← → o A D | Levetta / croce | Joystick, oppure inclina il dispositivo |
 | Accelera | ↑ o W | A o RT | Automatico |
 | Frena / indietro | ↓ o S | B o LT | Pulsante ▼ |
 | Derapa | Spazio | RB o LB | Pulsante 💨 |
@@ -48,6 +48,11 @@ Nella lobby:
 | Guarda dietro (tieni premuto) | V, B o tasto centrale | Levetta destra giù o R3 | Pulsante 👀 |
 | Pausa / audio | P / M | Start | Pulsante ⏸ |
 | Mouse | Tasto sinistro: accelera · Tasto destro: frena e va indietro | | |
+
+Sul telefono o tablet puoi sterzare anche inclinando il dispositivo a destra o a sinistra, come un
+volante: l'opzione **📱 Sterza inclinando il dispositivo** è in **Comandi e opzioni** (accesa di
+default sui dispositivi touch). All'inizio di ogni gara la posizione in cui tieni il dispositivo
+diventa il centro dello sterzo.
 
 ## Contenuti
 

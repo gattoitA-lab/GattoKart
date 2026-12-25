@@ -91,9 +91,9 @@ label{display:flex;gap:8px;align-items:center;font-weight:bold}label input{width
  </div>
 </div>
 <div id="help" class="screen" hidden><h2>Comandi e opzioni</h2><div class="row" id="diff"></div><div class="row" data-gfx></div>
- <div class="row"><button class="alt" id="bMus">🎵 Musica: sì</button><button class="alt" id="bFull">⛶ Schermo intero</button></div>
+ <div class="row"><button class="alt" id="bMus">🎵 Musica: sì</button><button class="alt" id="bFull">⛶ Schermo intero</button><button class="alt" id="bTilt">📱 Sterza inclinando il dispositivo: sì</button></div>
  <table style="border-spacing:14px 8px;line-height:1.35"><tr><th></th><th>Tastiera</th><th>Controller</th><th>Telefono</th></tr>
- <tr><td>Sterza</td><td>← → o A D</td><td>Levetta / croce</td><td>Joystick a sinistra</td></tr>
+ <tr><td>Sterza</td><td>← → o A D</td><td>Levetta / croce</td><td>Joystick o inclina il dispositivo</td></tr>
  <tr><td>Accelera</td><td>↑ o W</td><td>A o RT</td><td>Automatico</td></tr>
  <tr><td>Frena</td><td>↓ o S</td><td>B o LT</td><td>▼</td></tr>
  <tr><td>Derapa</td><td>Spazio</td><td>RB o LB</td><td>💨</td></tr>
@@ -103,6 +103,7 @@ label{display:flex;gap:8px;align-items:center;font-weight:bold}label input{width
  <tr><td>Guarda dietro (tieni premuto)</td><td>V, B o tasto centrale</td><td>Levetta destra giù o R3</td><td>👀</td></tr>
  <tr><td>Pausa / audio</td><td>P / M</td><td>Start</td><td>⏸</td></tr>
  <tr><td>Mouse</td><td colspan="3">Tasto sinistro: accelera · Tasto destro: frena e va indietro</td></tr></table>
+ <p style="max-width:640px;text-align:center;font-weight:bold;line-height:1.45">📱 Sul telefono o tablet puoi sterzare anche inclinando il dispositivo a destra o a sinistra, come un volante. Si accende e si spegne con il pulsante qui sopra.</p>
  <button data-back="home">Indietro</button></div>
 <div id="online" class="screen" hidden><h2>Multigiocatore</h2>
  <button id="bHost">➕ Crea un gruppo</button><p>oppure entra con il codice di un amico</p>
@@ -466,7 +467,7 @@ function stepParts(dt){const P=parts.g.attributes.position;parts.v.forEach((v,i)
 
 /* ---------- audio ---------- */
 let ac,eng,engG,master,muted=false,musicOn=true,musT=0,musN=0,musMode='';
-function initAudio(){if(ac){if(ac.state!=='running')ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);eng=ac.createOscillator();eng.type='sawtooth';engG=ac.createGain();engG.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=500;eng.connect(f);f.connect(engG);engG.connect(master);eng.start()}catch(e){ac=null}}
+function initAudio(){tiltRequest();if(ac){if(ac.state!=='running')ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=muted?0:1;master.connect(ac.destination);eng=ac.createOscillator();eng.type='sawtooth';engG=ac.createGain();engG.gain.value=0;const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=500;eng.connect(f);f.connect(engG);engG.connect(master);eng.start()}catch(e){ac=null}}
 function tone(f,d=.15,type='square',v=.08,slide=1,when=0){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d)}
 function meow(v=.16){if(!ac)return;const t=ac.currentTime,o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o.type='sawtooth';o.frequency.setValueAtTime(520,t);o.frequency.linearRampToValueAtTime(820,t+.12);o.frequency.exponentialRampToValueAtTime(390,t+.45);f.type='bandpass';f.Q.value=4;f.frequency.setValueAtTime(900,t);f.frequency.linearRampToValueAtTime(2200,t+.16);f.frequency.linearRampToValueAtTime(800,t+.45);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v*2,t+.05);g.gain.exponentialRampToValueAtTime(.001,t+.48);o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+.5)}
 const arp=(a,step=.07,type='square',v=.09)=>a.forEach((f,i)=>tone(f,step*1.8,type,v,1,i*step));
@@ -544,7 +545,7 @@ function setupRace(ti,roster,mine,opt={}){
  disposeScene();curTrack=ti;buildTrack(ti);karts=[];hazards=[];shots=[];effects=[];outbox=[];
  roster.forEach((r,i)=>karts.push(newKart(r.ci,i+8-roster.length,r.name)));
  me=mine>=0?karts[mine]:null;if(me)me.human=true;
- race={t:opt.attract?0:-3.8,last:4,laps:3,over:false,endT:null,paused:false,...opt};
+ race={t:opt.attract?0:-3.8,last:4,laps:3,over:false,endT:null,paused:false,...opt};tiltZero=null;
  const allow=Array.isArray(opt.items)?opt.items:IK;race.itemSet=new Set(IK.filter(k=>allow.includes(k)));if(!race.itemSet.size)boxes.forEach(b=>b.m.visible=false);
  const k=me||karts[0];camera.position.set(k.x-Math.sin(k.h)*9,k.y+5,k.z-Math.cos(k.h)*9);
  if(!opt.attract){show(null);$('hud').hidden=false;$('live').hidden=true;$('msg').textContent='';$('ink').style.opacity=0;lastItem=null;document.activeElement.blur();touchUI();SFX.go()}
@@ -777,12 +778,29 @@ function hud(dt){if(!me)return;rank().forEach((k,i)=>k.place=i+1);
 /* ---------- comandi ---------- */
 const keys={},touchS={x:0,down:false,drift:false},padS={x:0,gas:false,brake:false,drift:false,on:false,prev:[],navT:0};
 const coarse=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
+// sterzo inclinando il dispositivo (telefono o tablet): si guida girandolo a destra e a sinistra
+let tiltOn=coarse,tiltReady=false,tiltAsk=false,tiltRaw=0,tiltZero=null,tiltTurn=null,tiltSeen=0;
+try{const v=localStorage.getItem('gattokart-tilt');if(v==='1'||v==='0')tiltOn=coarse&&v==='1'}catch(e){}
+function tiltUI(){const b=$('bTilt');if(b){b.hidden=!coarse;b.textContent='📱 Sterza inclinando il dispositivo: '+(tiltOn?'sì':'no')}}
+function saveTilt(){try{localStorage.setItem('gattokart-tilt',tiltOn?'1':'0')}catch(e){}}
+function screenTurn(){if(typeof window.orientation==='number')return((window.orientation%360)+360)%360;return(((window.screen?.orientation?.angle||0)%360)+360)%360}
+function onTilt(e){if(e.beta==null||e.gamma==null)return;
+ const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,t=screenTurn();
+ // gravità vista dal dispositivo: dice quale lato dello schermo è più basso, in qualsiasi posizione
+ tiltRaw=t===0?Math.cos(b)*Math.sin(g):t===180?-Math.cos(b)*Math.sin(g):t===90?Math.sin(b):-Math.sin(b);
+ if(t!==tiltTurn){tiltTurn=t;tiltZero=null}tiltSeen=performance.now()}
+function tiltRequest(){if(!tiltOn||tiltReady||tiltAsk)return;const D=window.DeviceOrientationEvent;if(!D)return;
+ if(typeof D.requestPermission==='function'){tiltAsk=true;try{D.requestPermission().then(r=>{tiltAsk=false;if(r==='granted'){tiltReady=true;tiltZero=null;addEventListener('deviceorientation',onTilt)}else{tiltOn=false;saveTilt();tiltUI()}}).catch(()=>{tiltAsk=false})}catch(e){tiltAsk=false}}
+ else{tiltReady=true;addEventListener('deviceorientation',onTilt)}}
+function tiltX(){if(!tiltOn||!tiltReady||!playing()||performance.now()-tiltSeen>600)return 0;
+ if(tiltZero===null||race.t<0){tiltZero=tiltRaw;return 0}
+ const v=tiltRaw-tiltZero,a=Math.abs(v),dz=.04,span=.42;if(a<dz)return 0;return -Math.sign(v)*clamp((a-dz)/(span-dz),0,1)}
 function touchUI(){$('touch').hidden=!(coarse&&!padS.on&&race&&!race.attract&&!race.over)}
 const mouseS={gas:false,brake:false,look:false};
 addEventListener('mousedown',e=>{if(!race||race.attract||race.over||race.paused)return;if(e.target.closest&&e.target.closest('.screen'))return;if(e.button===0)mouseS.gas=true;else if(e.button===2)mouseS.brake=true;else if(e.button===1){e.preventDefault();mouseS.look=true}});
 addEventListener('mouseup',e=>{if(e.button===0)mouseS.gas=false;else if(e.button===2)mouseS.brake=false;else if(e.button===1)mouseS.look=false});
 addEventListener('contextmenu',e=>{if(race&&!race.attract&&!race.over&&!race.paused)e.preventDefault()});
-function getInput(){const t=!$('touch').hidden,m=race&&!race.attract&&!race.over&&!race.paused?mouseS:{gas:false,brake:false,look:false};let x=(keys.left?1:0)-(keys.right?1:0)+touchS.x+padS.x;const brake=!!(keys.down||touchS.down||padS.brake||m.brake);
+function getInput(){const t=!$('touch').hidden,m=race&&!race.attract&&!race.over&&!race.paused?mouseS:{gas:false,brake:false,look:false};let x=(keys.left?1:0)-(keys.right?1:0)+touchS.x+padS.x+(stickId===null?tiltX():0);const brake=!!(keys.down||touchS.down||padS.brake||m.brake);
  return{x:clamp(x,-1,1),look:!!(keys.look||touchS.look||padS.look||m.look),gas:!!(keys.up||padS.gas||t||m.gas),brake,drift:!!(keys.drift||touchS.drift||padS.drift)}}
 function action(a){if(!race||race.attract)return;if(a==='pause'){if(!race.over)pause($('pause').hidden);return}if(a==='cam'){camMode=(camMode+1)%5;SFX.hover();return}
  if(!me||race.over||!$('pause').hidden||race.t<0||me.done)return;
@@ -975,9 +993,10 @@ $('bHelp').onclick=()=>{show('help');$('diff').querySelector('button').focus()};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{leaveNet();show(b.dataset.back)});
 function diffUI(){$('diff').innerHTML=Object.keys(DIFF).map(d=>`<button class="${d===diff?'':'alt'}" data-d="${d}">${d===diff?'✔ ':''}${d}</button>`).join('')}
 $('diff').onclick=e=>{const b=e.target.closest('button');if(b){diff=b.dataset.d;diffUI();$('diff').querySelector(`[data-d="${diff}"]`).focus()}};diffUI();
+$('bTilt').onclick=()=>{tiltOn=!tiltOn;saveTilt();tiltUI();tiltZero=null;if(tiltOn)tiltRequest()};
 $('bMus').onclick=()=>{musicOn=!musicOn;$('bMus').textContent='🎵 Musica: '+(musicOn?'sì':'no')};
 $('bFull').onclick=()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.())?.catch?.(()=>{})};
-function pause(v){if(!race||race.over||race.attract)return;race.paused=v;$('pause').hidden=!v;touchReset();for(const k in keys)keys[k]=false;mouseS.gas=mouseS.brake=mouseS.look=false;if(v){SFX.back();$('bRes').focus()}else document.activeElement.blur()}
+function pause(v){if(!race||race.over||race.attract)return;race.paused=v;$('pause').hidden=!v;touchReset();tiltZero=null;for(const k in keys)keys[k]=false;mouseS.gas=mouseS.brake=mouseS.look=false;if(v){SFX.back();$('bRes').focus()}else document.activeElement.blur()}
 $('bRes').onclick=()=>pause(false);$('bQuit').onclick=toMenu;
 // suoni del menu
 let hov=null;
@@ -1112,6 +1131,6 @@ setInterval(()=>{if(!net)return;const now=Date.now();
 addEventListener('pagehide',()=>{if(net)leaveNet()});
 
 /* ---------- avvio ---------- */
-setGfx(gfxMode);startAttract();requestAnimationFrame(loop);
+tiltUI();setGfx(gfxMode);startAttract();requestAnimationFrame(loop);
 </script>
 </body></html>
