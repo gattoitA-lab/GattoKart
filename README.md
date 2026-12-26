@@ -98,3 +98,13 @@ singolo giocatore, gli ospiti mandano i comandi all'host.
 
 Il sito è pubblicato con GitHub Pages dal ramo `main`, cartella principale:
 https://gattoita-lab.github.io/GattoKart/
+
+C'è anche un secondo indirizzo su Cloudflare Workers (solo il gioco, cartella `site/`):
+https://gattokart.francypanda2014.workers.dev
+
+Per aggiornarlo, dopo aver modificato `index.html`:
+
+```
+cp index.html site/public/index.html
+cd site && npx wrangler deploy
+```

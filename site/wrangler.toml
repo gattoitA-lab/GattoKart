@@ -1,0 +1,6 @@
+name = "gattokart"
+compatibility_date = "2025-11-01"
+
+# sito statico: solo il gioco (index.html copiato in public/ prima di pubblicare)
+[assets]
+directory = "./public"
