@@ -980,7 +980,7 @@ function saveTilt(){try{localStorage.setItem('gattokart-tilt',tiltOn?'1':'0')}ca
 function screenTurn(){if(typeof window.orientation==='number')return((window.orientation%360)+360)%360;return(((window.screen?.orientation?.angle||0)%360)+360)%360}
 /* gx, gy: quanto "tira in su" ogni lato del telefono; ne esce quanto è basso il lato destro dello schermo */
 function tiltFeed(gx,gy){const t=screenTurn();tiltRaw=t===90?gy:t===270?-gy:t===180?gx:-gx;
- if(t!==tiltTurn){tiltTurn=t;tiltZero=null}tiltSeen=performance.now()}
+ if(t!==tiltTurn){tiltTurn=t;tiltZero=null}tiltSeen=performance.now();if(tiltDenied){tiltDenied=false;tiltUI()}}
 let oriSeen=0;
 function onTilt(e){if(e.beta==null||e.gamma==null)return;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180;oriSeen=performance.now();
  tiltFeed(-Math.cos(b)*Math.sin(g),Math.sin(b))}
@@ -988,9 +988,9 @@ function onTilt(e){if(e.beta==null||e.gamma==null)return;const b=e.beta*Math.PI/
 function onMotion(e){if(performance.now()-oriSeen<1000)return;const a=e.accelerationIncludingGravity;if(!a||a.x==null||a.y==null)return;
  const n=Math.hypot(a.x,a.y,a.z||0);if(n<4)return;const s=/iPad|iPhone|iPod/.test(navigator.userAgent)?-1:1;tiltFeed(s*a.x/n,s*a.y/n)}
 function tiltListen(){tiltReady=true;tiltZero=null;addEventListener('deviceorientation',onTilt);addEventListener('devicemotion',onMotion)}
-function tiltRequest(){if(!tiltOn||tiltReady||tiltAsk)return;const D=window.DeviceOrientationEvent,A=window.DeviceMotionEvent;if(!D&&!A)return;
+function tiltRequest(){if(!tiltOn||(tiltReady&&!tiltDenied)||tiltAsk)return;const D=window.DeviceOrientationEvent,A=window.DeviceMotionEvent;if(!D&&!A)return;
  const ask=D?.requestPermission?D:A?.requestPermission?A:null;
- if(ask){tiltAsk=true;try{ask.requestPermission().then(r=>{tiltAsk=false;if(r==='granted')tiltListen();else{tiltDenied=true;tiltUI();}}).catch(()=>{tiltAsk=false})}catch(e){tiltAsk=false}}
+ if(ask){tiltAsk=true;try{ask.requestPermission().then(r=>{tiltAsk=false;tiltListen();if(r==='granted'){tiltDenied=false;tiltUI()}else{tiltDenied=true;tiltUI();}}).catch(()=>{tiltAsk=false})}catch(e){tiltAsk=false}}
  else tiltListen()}
 let tiltDenied=false,tiltWait=0,tiltWarned=false,wheelAng=0;
 function tiltX(){if(!tiltOn||!tiltReady||!playing()||performance.now()-tiltSeen>600)return 0;
