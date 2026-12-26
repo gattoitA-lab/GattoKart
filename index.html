@@ -102,6 +102,7 @@ label{display:flex;gap:8px;align-items:center;font-weight:bold}label input{width
 </div>
 <div id="help" class="screen" hidden><h2>Comandi e opzioni</h2><div class="row" id="diff"></div><div class="row" data-gfx></div>
  <div class="row"><button class="alt" id="bMus">🎵 Musica: sì</button><button class="alt" id="bFull">⛶ Schermo intero</button><button class="alt" id="bTilt">📱 Sterza inclinando il dispositivo: sì</button></div>
+ <p id="tiltHelp" hidden style="max-width:600px;text-align:center;font-weight:bold;color:var(--sun)">Il telefono sta bloccando il sensore di movimento. Chiudi del tutto il browser, riapri il link del gioco e quando compare la richiesta tocca «Consenti». Intanto puoi sterzare con la levetta sullo schermo, in basso a sinistra.</p>
  <table style="border-spacing:14px 8px;line-height:1.35"><tr><th></th><th>Tastiera</th><th>Controller</th><th>Telefono</th></tr>
  <tr><td>Sterza</td><td>← → o A D</td><td>Levetta / croce</td><td>Joystick o inclina il dispositivo</td></tr>
  <tr><td>Accelera</td><td>↑ o W</td><td>A o RT</td><td>Automatico</td></tr>
@@ -944,7 +945,7 @@ function stepWorld(dt){
 }
 /* ---------- HUD ---------- */
 let msgT=0,lastItem,lastPlace=0,inkT=0;
-function say(s,t){const m=$('msg');m.textContent=s;m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');msgT=t}
+function say(s,t){const m=$('msg');m.textContent=s;m.style.fontSize=s.length>30?'clamp(18px,3.5vw,34px)':'';m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop');msgT=t}
 function splat(){const c=$('ink'),x=c.getContext('2d');x.clearRect(0,0,800,500);for(let i=0;i<9;i++){const cx=80+Math.random()*640,cy=60+Math.random()*330,r=35+Math.random()*55;x.fillStyle='#0b0820';x.beginPath();x.arc(cx,cy,r,0,TAU);x.fill();for(let j=0;j<9;j++){const a=Math.random()*TAU,d=r+Math.random()*30;x.beginPath();x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,6+Math.random()*12,0,TAU);x.fill()}x.fillRect(cx-4,cy,8,r+Math.random()*70)}inkT=4;SFX.drop()}
 function drawMap(){const c=$('map'),x=c.getContext('2d');let b=c._b;if(!b){let a=1e9,d=-1e9,e=1e9,f=-1e9;for(const s of samples){a=Math.min(a,s.p.x);d=Math.max(d,s.p.x);e=Math.min(e,s.p.z);f=Math.max(f,s.p.z)}const k=260/Math.max(d-a,f-e);b=c._b={X:v=>150+(v-(a+d)/2)*k,Z:v=>150+(v-(e+f)/2)*k}}
  x.clearRect(0,0,300,300);x.strokeStyle='#fff';x.lineWidth=11;x.lineJoin='round';x.beginPath();samples.forEach((s,i)=>x[i?'lineTo':'moveTo'](b.X(s.p.x),b.Z(s.p.z)));x.closePath();x.stroke();
@@ -974,7 +975,7 @@ const coarse=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 // sterzo inclinando il dispositivo (telefono o tablet): si guida girandolo a destra e a sinistra
 let tiltOn=coarse,tiltReady=false,tiltAsk=false,tiltRaw=0,tiltZero=null,tiltTurn=null,tiltSeen=0;
 try{const v=localStorage.getItem('gattokart-tilt');if(v==='1'||v==='0')tiltOn=coarse&&v==='1'}catch(e){}
-function tiltUI(){const b=$('bTilt');if(b){b.hidden=!coarse;b.textContent='📱 Volante col telefono: '+(tiltOn?'sì':'no')}}
+function tiltUI(){const h=$('tiltHelp');if(h)h.hidden=!(coarse&&tiltOn&&tiltDenied);const b=$('bTilt');if(b){b.hidden=!coarse;b.textContent='📱 Volante col telefono: '+(!tiltOn?'no':tiltDenied?'permesso negato':'sì')}}
 function saveTilt(){try{localStorage.setItem('gattokart-tilt',tiltOn?'1':'0')}catch(e){}}
 function screenTurn(){if(typeof window.orientation==='number')return((window.orientation%360)+360)%360;return(((window.screen?.orientation?.angle||0)%360)+360)%360}
 /* gx, gy: quanto "tira in su" ogni lato del telefono; ne esce quanto è basso il lato destro dello schermo */
@@ -989,7 +990,7 @@ function onMotion(e){if(performance.now()-oriSeen<1000)return;const a=e.accelera
 function tiltListen(){tiltReady=true;tiltZero=null;addEventListener('deviceorientation',onTilt);addEventListener('devicemotion',onMotion)}
 function tiltRequest(){if(!tiltOn||tiltReady||tiltAsk)return;const D=window.DeviceOrientationEvent,A=window.DeviceMotionEvent;if(!D&&!A)return;
  const ask=D?.requestPermission?D:A?.requestPermission?A:null;
- if(ask){tiltAsk=true;try{ask.requestPermission().then(r=>{tiltAsk=false;if(r==='granted')tiltListen();else tiltDenied=true}).catch(()=>{tiltAsk=false})}catch(e){tiltAsk=false}}
+ if(ask){tiltAsk=true;try{ask.requestPermission().then(r=>{tiltAsk=false;if(r==='granted')tiltListen();else{tiltDenied=true;tiltUI();}}).catch(()=>{tiltAsk=false})}catch(e){tiltAsk=false}}
  else tiltListen()}
 let tiltDenied=false,tiltWait=0,tiltWarned=false,wheelAng=0;
 function tiltX(){if(!tiltOn||!tiltReady||!playing()||performance.now()-tiltSeen>600)return 0;
@@ -1000,7 +1001,7 @@ function tiltX(){if(!tiltOn||!tiltReady||!playing()||performance.now()-tiltSeen>
 function tiltHud(dt){const w=$('wheelHud'),on=coarse&&tiltOn&&playing()&&!padS.on,live=on&&tiltReady&&performance.now()-tiltSeen<1000;
  w.hidden=!live;if(live){wheelAng+=(-tiltX()*80-wheelAng)*Math.min(1,dt*14);w.firstElementChild.style.transform=`rotate(${wheelAng}deg)`}
  if(!on||live){tiltWait=0;return}
- tiltWait+=dt;if(tiltWait>3&&race.t>0&&!tiltWarned){tiltWarned=true;say(tiltDenied?'Permesso del sensore negato: usa il joystick':'Sensore non disponibile: apri il gioco da un link https nel browser',5)}}
+ tiltWait+=dt;if(tiltWait>3&&race.t>0&&!tiltWarned){tiltWarned=true;say(tiltDenied?'Sensore bloccato dal telefono: intanto usa la levetta in basso a sinistra':'Sensore non disponibile: apri il gioco da un link https nel browser',5)}}
 function touchUI(){$('touch').hidden=!(coarse&&!padS.on&&race&&!race.attract&&!race.over)}
 const mouseS={gas:false,brake:false,look:false};
 addEventListener('mousedown',e=>{if(!race||race.attract||race.over||race.paused)return;if(e.target.closest&&e.target.closest('.screen,#tut,#wheelHud'))return;if(e.button===0)mouseS.gas=true;else if(e.button===2)mouseS.brake=true;else if(e.button===1){e.preventDefault();mouseS.look=true}});
@@ -1261,7 +1262,7 @@ $('bHelp').onclick=()=>{show('help');$('diff').querySelector('button').focus()};
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick=()=>{leaveNet();show(b.dataset.back)});
 function diffUI(){$('diff').innerHTML=Object.keys(DIFF).map(d=>`<button class="${d===diff?'':'alt'}" data-d="${d}">${d===diff?'✔ ':''}${d}</button>`).join('')}
 $('diff').onclick=e=>{const b=e.target.closest('button');if(b){diff=b.dataset.d;diffUI();$('diff').querySelector(`[data-d="${diff}"]`).focus()}};diffUI();
-$('bTilt').onclick=()=>{tiltOn=!tiltOn;saveTilt();tiltUI();tiltZero=null;tiltWarned=false;if(tiltOn)tiltRequest()};
+$('bTilt').onclick=()=>{tiltOn=!tiltOn;saveTilt();tiltUI();tiltZero=null;tiltWarned=false;tiltDenied=false;tiltUI();if(tiltOn)tiltRequest()};
 $('wheelHud').onclick=()=>{tiltZero=tiltRaw;SFX.hover()};
 $('bMus').onclick=()=>{musicOn=!musicOn;$('bMus').textContent='🎵 Musica: '+(musicOn?'sì':'no')};
 $('bFull').onclick=()=>{const d=document.documentElement;(document.fullscreenElement?document.exitFullscreen():d.requestFullscreen?.()?.then?.(()=>screen.orientation?.lock?.('landscape').catch(()=>{})))?.catch?.(()=>{})};
